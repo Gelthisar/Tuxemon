@@ -42,8 +42,10 @@ jobs:
           export PATH="$SDK/cmdline-tools/latest/bin:$PATH"
           (yes || true) | sdkmanager --licenses >/dev/null
           sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-          export APP_ANDROID_SDK_PATH="$SDK"
-          export APP_ANDROID_SKIP_UPDATE=True
+          test -x "$SDK/build-tools/35.0.0/aidl"
+          ln -s "$SDK/cmdline-tools/latest" "$SDK/tools"
+          sed -i "/^android.api =/a android.sdk_path = $SDK\nandroid.skip_update = True" buildozer.spec
+          cat buildozer.spec
           buildozer -v android debug 2>&1 | tee android-build.log
       - name: Upload APK
         uses: actions/upload-artifact@v4
